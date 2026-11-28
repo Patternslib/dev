@@ -61,29 +61,38 @@ clean: clean-dist
 	rm -Rf node_modules/
 
 
-.PHONY: eslint
+.PHONY: lint eslint
+lint: eslint
 eslint: install
 	$(ESLINT) ./src
 
 
-.PHONY: prettier
+.PHONY: format prettier
+format: prettier
 prettier: install
 	$(PRETTIER) --write .
 
 
-.PHONY: check
+# NOTE: Needs a package.json script. Not implemented here.
+.PHONY: test check
+test: check
 check: install eslint
 	$(PNPM) run test
 
-.PHONY: serve
+
+# NOTE: Needs a package.json script. Not implemented here.
+.PHONY: start serve
+start: serve
 serve: install
 	$(PNPM) run start
 
 
 # Compile the bundle.
+# NOTE: Needs a package.json script. Not implemented here.
 # NOTE: When using the normal workflow - e.g. `make release-minor`, the
 # relase-it config runs `make bundle` after the version bump.
-.PHONY: bundle
+.PHONY: build bundle
+build: bundle
 bundle: clean-dist bundle-pre install
 ifeq ($(BUILDABLE),true)
 	$(PNPM) run build
