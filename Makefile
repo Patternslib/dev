@@ -87,6 +87,12 @@ serve: install
 	$(PNPM) run start
 
 
+# NOTE: Needs a package.json script. Not implemented here.
+.PHONY: watch
+watch: install
+	$(PNPM) run watch
+
+
 # Compile the bundle.
 # NOTE: Needs a package.json script. Not implemented here.
 # NOTE: When using the normal workflow - e.g. `make release-minor`, the
