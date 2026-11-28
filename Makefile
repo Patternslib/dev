@@ -19,6 +19,9 @@ BUILDABLE := $(shell node -p "Boolean(require('./package.json').scripts?.build)"
 PACKAGE_NAME := $(shell node -p "require('./package.json').name")
 BUNDLE_NAME := $(subst @patternslib/,,$(subst @plone/,,$(PACKAGE_NAME)))
 
+ ##
+## User targets
+#
 
 # Repeat this install target in consuming packages' Makefiles: on a fresh
 # checkout, @patternslib/dev and this shared Makefile are not installed yet.
@@ -47,10 +50,6 @@ update:
 	-git commit package.json -m"maint: Update dependencies."
 	-git commit pnpm-lock.yaml -m"pnpm-lock.yaml: Update." -n
 
-.git/hooks/commit-msg:
-	echo "npx commitlint --edit" > .git/hooks/commit-msg
-	chmod u+x .git/hooks/commit-msg
-
 
 .PHONY: clean-dist
 clean-dist:
@@ -76,16 +75,9 @@ prettier: install
 check: install eslint
 	$(PNPM) run test
 
-
-.PHONY: bundle-pre
-bundle-pre::
-	@# Override this in your project to add some tasks before the bundle is built.
-	@# Please use double-colons `::` so that the base bundle-pre is also run.
-	@# Example: Unlink any linked dependencies.
-	@#     bundle-pre::
-	@#         -pnpm unlink --recursive
-	@#         pnpm install
-	npx update-browserslist-db@latest
+.PHONY: serve
+serve: install
+	$(PNPM) run start
 
 
 # Compile the bundle.
@@ -96,6 +88,49 @@ bundle: clean-dist bundle-pre install
 ifeq ($(BUILDABLE),true)
 	$(PNPM) run build
 endif
+
+.PHONY: release-major
+release-major:
+	$(MAKE) LEVEL=major release
+
+
+.PHONY: release-minor
+release-minor:
+	$(MAKE) LEVEL=minor release
+
+
+.PHONY: release-patch
+release-patch:
+	$(MAKE) LEVEL=patch release
+
+.PHONY: prerelease-alpha
+prerelease-alpha:
+	$(MAKE) LEVEL=alpha release
+
+.PHONY: prerelease-beta
+prerelease-beta:
+	$(MAKE) LEVEL=beta release
+
+
+ ##
+## Helper targets
+#
+
+
+.git/hooks/commit-msg:
+	echo "npx commitlint --edit" > .git/hooks/commit-msg
+	chmod u+x .git/hooks/commit-msg
+
+
+.PHONY: bundle-pre
+bundle-pre::
+	@# Override this in your project to add some tasks before the bundle is built.
+	@# Please use double-colons `::` so that the base bundle-pre is also run.
+	@# Example: Unlink any linked dependencies.
+	@#     bundle-pre::
+	@#         -pnpm unlink --recursive
+	@#         pnpm install
+	npx update-browserslist-db@latest
 
 
 # Create a ZIP file from the bundle which is uploaded to the GitHub release tag.
@@ -153,32 +188,9 @@ endif
 	-rm $(BUNDLE_NAME)-bundle-$(PACKAGE_VERSION).zip
 
 
-.PHONY: release-major
-release-major:
-	$(MAKE) LEVEL=major release
-
-
-.PHONY: release-minor
-release-minor:
-	$(MAKE) LEVEL=minor release
-
-
-.PHONY: release-patch
-release-patch:
-	$(MAKE) LEVEL=patch release
-
-.PHONY: prerelease-alpha
-prerelease-alpha:
-	$(MAKE) LEVEL=alpha release
-
-.PHONY: prerelease-beta
-prerelease-beta:
-	$(MAKE) LEVEL=beta release
-
-
-.PHONY: serve
-serve: install
-	$(PNPM) run start
+ ##
+## Upgrades
+#
 
 
 upgrade:\
