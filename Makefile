@@ -186,7 +186,12 @@ endif
 release: clean install check prepare-release
 	@# Note: The consuming package must include dist/ in its package.json files list.
 
-	$(eval PACKAGE_VERSION := $(shell npx release-it $(RELEASE_IT_LEVEL) --release-version))
+	@# Get the version to be released.
+	@# `--release-version` implies CI mode, where release-it cannot do the
+	@# interactive npm login and would fail with no output if not logged in.
+	@# Skip the npm checks here - they are done in the real release run below.
+	$(eval PACKAGE_VERSION := $(shell npx release-it $(RELEASE_IT_LEVEL) --release-version --npm.skipChecks))
+	$(if $(PACKAGE_VERSION),,$(error Could not determine the release version via release-it))
 ifeq ($(BUILDABLE),true)
 	$(eval RELEASE_IT_GITHUB_OPTIONS += --github.assets=$(BUNDLE_NAME)-bundle-$(PACKAGE_VERSION).zip)
 endif
