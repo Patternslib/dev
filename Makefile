@@ -68,7 +68,7 @@ clean-dist:
 
 .PHONY: clean
 clean: clean-dist
-	rm -Rf node_modules/ stats.json
+	rm -Rf node_modules/ stats.json stats.html
 
 .PHONY: lint eslint
 lint: eslint
@@ -159,6 +159,24 @@ analyze-bundle-dependencies: stats.json
 .PHONY: analyze-bundle-treemap
 analyze-bundle-treemap: stats.json
 	$(PNPM) dlx webpack-bundle-analyzer stats.json
+
+# https://github.com/jonamat/webpack-visualizer
+# Maintained fork of https://github.com/chrisbateman/webpack-visualizer
+# The webpack plugin isn't used. Only its prebuilt frontend is downloaded,
+# which renders the existing stats.json as stats.html.
+VISUALIZER_PACKAGE ?= webpack-visualizer-plugin2@2
+VISUALIZER_DIR := node_modules/.cache/webpack-visualizer
+
+$(VISUALIZER_DIR)/package/lib/main.js:
+	mkdir -p $(VISUALIZER_DIR)
+	cd $(VISUALIZER_DIR) && tar -xzf "$$(npm pack --silent $(VISUALIZER_PACKAGE))"
+
+stats.html: stats.json $(VISUALIZER_DIR)/package/lib/main.js
+	node $(DEV_DIR)webpack/stats-sunburst.js $(VISUALIZER_DIR)/package stats.json $@
+
+.PHONY: analyze-bundle-sunburst
+analyze-bundle-sunburst: stats.html
+	@echo "Open stats.html in your browser."
 
 
  ##
