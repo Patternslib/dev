@@ -174,9 +174,13 @@ $(VISUALIZER_DIR)/package/lib/main.js:
 stats.html: stats.json $(VISUALIZER_DIR)/package/lib/main.js
 	node $(DEV_DIR)webpack/stats-sunburst.js $(VISUALIZER_DIR)/package stats.json $@
 
+# Command to open a file in the default browser. Override with e.g.
+# `make analyze-bundle-sunburst OPEN=firefox`.
+OPEN ?= $(if $(filter Darwin,$(shell uname -s)),open,xdg-open)
+
 .PHONY: analyze-bundle-sunburst
 analyze-bundle-sunburst: stats.html
-	@echo "Open stats.html in your browser."
+	$(OPEN) stats.html || echo "Open stats.html in your browser."
 
 
  ##
