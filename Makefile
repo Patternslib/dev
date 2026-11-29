@@ -50,28 +50,23 @@ update:
 	-git commit package.json -m"maint: Update dependencies."
 	-git commit pnpm-lock.yaml -m"pnpm-lock.yaml: Update." -n
 
-
 .PHONY: clean-dist
 clean-dist:
 	rm -Rf dist/
 
-
 .PHONY: clean
 clean: clean-dist
 	rm -Rf node_modules/
-
 
 .PHONY: lint eslint
 lint: eslint
 eslint: install
 	$(ESLINT) ./src
 
-
 .PHONY: format prettier
 format: prettier
 prettier: install
 	$(PRETTIER) --write .
-
 
 # NOTE: Needs a package.json script. Not implemented here.
 .PHONY: test check
@@ -79,19 +74,16 @@ test: check
 check: install eslint
 	$(PNPM) run test
 
-
 # NOTE: Needs a package.json script. Not implemented here.
 .PHONY: start serve
 start: serve
 serve: install
 	$(PNPM) run start
 
-
 # NOTE: Needs a package.json script. Not implemented here.
 .PHONY: watch
 watch: install
 	$(PNPM) run watch
-
 
 # Compile the bundle.
 # NOTE: Needs a package.json script. Not implemented here.
@@ -108,11 +100,9 @@ endif
 release-major:
 	$(MAKE) LEVEL=major release
 
-
 .PHONY: release-minor
 release-minor:
 	$(MAKE) LEVEL=minor release
-
 
 .PHONY: release-patch
 release-patch:
@@ -131,11 +121,9 @@ prerelease-beta:
 ## Helper targets
 #
 
-
 .git/hooks/commit-msg:
 	echo "npx commitlint --edit" > .git/hooks/commit-msg
 	chmod u+x .git/hooks/commit-msg
-
 
 .PHONY: bundle-pre
 bundle-pre::
@@ -146,7 +134,6 @@ bundle-pre::
 	@#         -pnpm unlink --recursive
 	@#         pnpm install
 	npx update-browserslist-db@latest
-
 
 # Create a ZIP file from the bundle which is uploaded to the GitHub release tag.
 # NOTE: When using the normal workflow - e.g. `make release-minor`, the
@@ -161,7 +148,6 @@ ifeq ($(BUILDABLE),true)
 	zip -r $(BUNDLE_NAME)-bundle-$(PACKAGE_VERSION).zip $(BUNDLE_NAME)-bundle-$(PACKAGE_VERSION)/
 	rm -Rf $(BUNDLE_NAME)-bundle-$(PACKAGE_VERSION)
 endif
-
 
 # Prepare some necessary variables.
 .PHONY: prepare-release
@@ -178,7 +164,6 @@ else
 	@# Set level argument for release-it.
 	$(eval RELEASE_IT_LEVEL := $(LEVEL))
 endif
-
 
 # Note release-zip is run via the `after:bump` hook from .release-it.js, so
 # that the build contains the correct version bump.
@@ -212,13 +197,11 @@ endif
 ## Upgrades
 #
 
-
 upgrade:\
 	.git/hooks/commit-msg\
 	upgrade-remove-husky\
 	upgrade-eslint
 	@# Upgrade target, depends on other upgrades
-
 
 upgrade-remove-husky:
 	test -d .husky\
@@ -227,7 +210,6 @@ upgrade-remove-husky:
 		&& git commit .husky -m"maint: @patternslib/dev upgrade - remove .husky directory in favor of git hooks."\
 		|| :
 	-git config --unset core.hooksPath
-
 
 eslint.config.js upgrade-eslint:
 	test -f "eslint.config.js"\
