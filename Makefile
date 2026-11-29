@@ -1,5 +1,11 @@
 # This Makefile is meant to be exported by Patternslib or Mockup packages.
 
+# Directory of this Makefile - the @patternslib/dev package directory.
+# Must be set before any other include.
+# Use the real path, as pnpm symlinks node_modules/@patternslib/dev into
+# node_modules/.pnpm/, where its dependencies are located.
+DEV_DIR := $(dir $(realpath $(lastword $(MAKEFILE_LIST))))
+
 # .evn include, mainly for a GITHUB_TOKEN.
 -include .env
 export
@@ -18,6 +24,12 @@ PNPM   ?= npx pnpm
 BUILDABLE := $(shell node -p "Boolean(require('./package.json').scripts?.build)")
 PACKAGE_NAME := $(shell node -p "require('./package.json').name")
 BUNDLE_NAME := $(subst @patternslib/,,$(subst @plone/,,$(PACKAGE_NAME)))
+
+WEBPACK_CONFIG ?= webpack/webpack.config.js
+# Resolve webpack-cli relative to @patternslib/dev. webpack is a dependency of
+# @patternslib/dev and pnpm doesn't link binaries of indirect dependencies
+# into the consuming project's node_modules/.bin.
+WEBPACK_CLI = node $(shell node -p "require.resolve('webpack-cli/bin/cli.js', {paths: ['$(DEV_DIR)']})")
 
  ##
 ## User targets
@@ -50,28 +62,23 @@ update:
 	-git commit package.json -m"maint: Update dependencies."
 	-git commit pnpm-lock.yaml -m"pnpm-lock.yaml: Update." -n
 
-
 .PHONY: clean-dist
 clean-dist:
 	rm -Rf dist/
 
-
 .PHONY: clean
 clean: clean-dist
-	rm -Rf node_modules/
-
+	rm -Rf node_modules/ stats.json stats.html
 
 .PHONY: lint eslint
 lint: eslint
 eslint: install
 	$(ESLINT) ./src
 
-
 .PHONY: format prettier
 format: prettier
 prettier: install
 	$(PRETTIER) --write .
-
 
 # NOTE: Needs a package.json script. Not implemented here.
 .PHONY: test check
@@ -79,19 +86,16 @@ test: check
 check: install eslint
 	$(PNPM) run test
 
-
 # NOTE: Needs a package.json script. Not implemented here.
 .PHONY: start serve
 start: serve
 serve: install
 	$(PNPM) run start
 
-
 # NOTE: Needs a package.json script. Not implemented here.
 .PHONY: watch
 watch: install
 	$(PNPM) run watch
-
 
 # Compile the bundle.
 # NOTE: Needs a package.json script. Not implemented here.
@@ -108,11 +112,9 @@ endif
 release-major:
 	$(MAKE) LEVEL=major release
 
-
 .PHONY: release-minor
 release-minor:
 	$(MAKE) LEVEL=minor release
-
 
 .PHONY: release-patch
 release-patch:
@@ -128,14 +130,66 @@ prerelease-beta:
 
 
  ##
-## Helper targets
+## Analyze
 #
 
+# Build stats.json. Rebuilt when pnpm-lock.yaml changes.
+# Write to a temporary file first, so that a failed build doesn't leave a
+# broken but up-to-date stats.json behind.
+# With --json, webpack reports compilation errors only within the JSON output.
+# On failure, print them before removing the temporary file.
+stats.json: pnpm-lock.yaml
+	NODE_ENV=production $(WEBPACK_CLI) --config $(WEBPACK_CONFIG) --json > $@.tmp \
+		|| { \
+			node -e "try { for (const e of JSON.parse(require('fs').readFileSync('$@.tmp')).errors || []) console.error(e.message || e) } catch {}"; \
+			rm -f $@.tmp; \
+			exit 1; \
+		}
+	mv $@.tmp $@
+
+# Use `pnpm dlx` instead of `npx`: npx might find a package in the dependency
+# tree without a linked binary and then fail with "not found".
+
+# https://github.com/d4rkr00t/whybundled
+.PHONY: analyze-bundle-dependencies
+analyze-bundle-dependencies: stats.json
+	$(PNPM) dlx whybundled stats.json
+
+# https://github.com/webpack/webpack-bundle-analyzer
+.PHONY: analyze-bundle-treemap
+analyze-bundle-treemap: stats.json
+	$(PNPM) dlx webpack-bundle-analyzer stats.json
+
+# https://github.com/jonamat/webpack-visualizer
+# Maintained fork of https://github.com/chrisbateman/webpack-visualizer
+# The webpack plugin isn't used. Only its prebuilt frontend is downloaded,
+# which renders the existing stats.json as stats.html.
+VISUALIZER_PACKAGE ?= webpack-visualizer-plugin2@2
+VISUALIZER_DIR := node_modules/.cache/webpack-visualizer
+
+$(VISUALIZER_DIR)/package/lib/main.js:
+	mkdir -p $(VISUALIZER_DIR)
+	cd $(VISUALIZER_DIR) && tar -xzf "$$(npm pack --silent $(VISUALIZER_PACKAGE))"
+
+stats.html: stats.json $(VISUALIZER_DIR)/package/lib/main.js
+	node $(DEV_DIR)webpack/stats-sunburst.js $(VISUALIZER_DIR)/package stats.json $@
+
+# Command to open a file in the default browser. Override with e.g.
+# `make analyze-bundle-sunburst OPEN=firefox`.
+OPEN ?= $(if $(filter Darwin,$(shell uname -s)),open,xdg-open)
+
+.PHONY: analyze-bundle-sunburst
+analyze-bundle-sunburst: stats.html
+	$(OPEN) stats.html || echo "Open stats.html in your browser."
+
+
+ ##
+## Helper targets
+#
 
 .git/hooks/commit-msg:
 	echo "npx commitlint --edit" > .git/hooks/commit-msg
 	chmod u+x .git/hooks/commit-msg
-
 
 .PHONY: bundle-pre
 bundle-pre::
@@ -146,7 +200,6 @@ bundle-pre::
 	@#         -pnpm unlink --recursive
 	@#         pnpm install
 	npx update-browserslist-db@latest
-
 
 # Create a ZIP file from the bundle which is uploaded to the GitHub release tag.
 # NOTE: When using the normal workflow - e.g. `make release-minor`, the
@@ -161,7 +214,6 @@ ifeq ($(BUILDABLE),true)
 	zip -r $(BUNDLE_NAME)-bundle-$(PACKAGE_VERSION).zip $(BUNDLE_NAME)-bundle-$(PACKAGE_VERSION)/
 	rm -Rf $(BUNDLE_NAME)-bundle-$(PACKAGE_VERSION)
 endif
-
 
 # Prepare some necessary variables.
 .PHONY: prepare-release
@@ -178,7 +230,6 @@ else
 	@# Set level argument for release-it.
 	$(eval RELEASE_IT_LEVEL := $(LEVEL))
 endif
-
 
 # Note release-zip is run via the `after:bump` hook from .release-it.js, so
 # that the build contains the correct version bump.
@@ -212,13 +263,11 @@ endif
 ## Upgrades
 #
 
-
 upgrade:\
 	.git/hooks/commit-msg\
 	upgrade-remove-husky\
 	upgrade-eslint
 	@# Upgrade target, depends on other upgrades
-
 
 upgrade-remove-husky:
 	test -d .husky\
@@ -227,7 +276,6 @@ upgrade-remove-husky:
 		&& git commit .husky -m"maint: @patternslib/dev upgrade - remove .husky directory in favor of git hooks."\
 		|| :
 	-git config --unset core.hooksPath
-
 
 eslint.config.js upgrade-eslint:
 	test -f "eslint.config.js"\

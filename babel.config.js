@@ -1,8 +1,13 @@
+// Resolve the preset from @patternslib/dev. Babel resolves preset names
+// relative to the consuming project's config file, which might not have it
+// installed - e.g. when @patternslib/dev is linked or not hoisted.
+const preset_env = require.resolve("@babel/preset-env");
+
 module.exports = (api) => {
     let config = {
         presets: [
             [
-                "@babel/preset-env",
+                preset_env,
                 {
                     modules: "auto",
                 },
@@ -16,7 +21,7 @@ module.exports = (api) => {
         config = {
             presets: [
                 [
-                    "@babel/preset-env",
+                    preset_env,
                     {
                         debug: true,
                         modules: false,
