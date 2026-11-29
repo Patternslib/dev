@@ -50,12 +50,12 @@ it("builds SVG URL dependencies as files while preserving raw SVG imports", () =
                          publicPath: "https://example.test/assets/",
                          library: { type: "commonjs2" },
                      };
-                     config.resolveLoader = {
-                         modules: [path.resolve("node_modules")],
-                     };
                      // Export the CSS string instead of injecting a style tag.
+                     // Loaders are configured with their resolved paths.
                      const cssRule = config.module.rules.find(rule => rule.test.test("style.css"));
-                     cssRule.use = cssRule.use.filter(item => item.loader !== "style-loader");
+                     cssRule.use = cssRule.use.filter(
+                         item => item.loader !== require.resolve("style-loader"),
+                     );
                      const compiler = webpack(config);
                      compiler.run((error, stats) => {
                          compiler.close(closeError => {
