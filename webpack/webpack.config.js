@@ -48,32 +48,35 @@ const config_factory = (env, argv, config, babel_include = [], package_json) => 
         },
         optimization: {},
         module: {
+            // Loaders are resolved from @patternslib/dev and not from the
+            // consuming project, which might not have them installed - e.g.
+            // when @patternslib/dev is linked or not hoisted.
             rules: [
                 {
                     test: /\.js$/,
                     // Exclude node modules except patternslib, pat-* and mockup packgages.
                     // Allows for extending this file without needing to override for a successful webpack build.
                     exclude: new RegExp(babel_exclude),
-                    loader: "babel-loader",
+                    loader: require.resolve("babel-loader"),
                 },
                 {
                     test: /\.(?:sass|scss|css)$/i,
                     use: [
                         {
-                            loader: "style-loader",
+                            loader: require.resolve("style-loader"),
                             options: {
                                 insert: require.resolve("./style-inserter"),
                             },
                         },
                         {
-                            loader: "css-loader",
+                            loader: require.resolve("css-loader"),
                             options: {
                                 // production: false, others: loader defaults
                                 sourceMap: is_production ? false : undefined,
                             },
                         },
                         {
-                            loader: "sass-loader",
+                            loader: require.resolve("sass-loader"),
                             options: {
                                 // production: false, others: loader defaults
                                 sourceMap: is_production ? false : undefined,
