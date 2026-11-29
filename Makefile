@@ -1,5 +1,11 @@
 # This Makefile is meant to be exported by Patternslib or Mockup packages.
 
+# Directory of this Makefile - the @patternslib/dev package directory.
+# Must be set before any other include.
+# Use the real path, as pnpm symlinks node_modules/@patternslib/dev into
+# node_modules/.pnpm/, where its dependencies are located.
+DEV_DIR := $(dir $(realpath $(lastword $(MAKEFILE_LIST))))
+
 # .evn include, mainly for a GITHUB_TOKEN.
 -include .env
 export
@@ -18,6 +24,12 @@ PNPM   ?= npx pnpm
 BUILDABLE := $(shell node -p "Boolean(require('./package.json').scripts?.build)")
 PACKAGE_NAME := $(shell node -p "require('./package.json').name")
 BUNDLE_NAME := $(subst @patternslib/,,$(subst @plone/,,$(PACKAGE_NAME)))
+
+WEBPACK_CONFIG ?= webpack/webpack.config.js
+# Resolve webpack-cli relative to @patternslib/dev. webpack is a dependency of
+# @patternslib/dev and pnpm doesn't link binaries of indirect dependencies
+# into the consuming project's node_modules/.bin.
+WEBPACK_CLI = node $(shell node -p "require.resolve('webpack-cli/bin/cli.js', {paths: ['$(DEV_DIR)']})")
 
  ##
 ## User targets
@@ -56,7 +68,7 @@ clean-dist:
 
 .PHONY: clean
 clean: clean-dist
-	rm -Rf node_modules/
+	rm -Rf node_modules/ stats.json
 
 .PHONY: lint eslint
 lint: eslint
@@ -115,6 +127,38 @@ prerelease-alpha:
 .PHONY: prerelease-beta
 prerelease-beta:
 	$(MAKE) LEVEL=beta release
+
+
+ ##
+## Analyze
+#
+
+# Build stats.json. Rebuilt when pnpm-lock.yaml changes.
+# Write to a temporary file first, so that a failed build doesn't leave a
+# broken but up-to-date stats.json behind.
+# With --json, webpack reports compilation errors only within the JSON output.
+# On failure, print them before removing the temporary file.
+stats.json: pnpm-lock.yaml
+	NODE_ENV=production $(WEBPACK_CLI) --config $(WEBPACK_CONFIG) --json > $@.tmp \
+		|| { \
+			node -e "try { for (const e of JSON.parse(require('fs').readFileSync('$@.tmp')).errors || []) console.error(e.message || e) } catch {}"; \
+			rm -f $@.tmp; \
+			exit 1; \
+		}
+	mv $@.tmp $@
+
+# Use `pnpm dlx` instead of `npx`: npx might find a package in the dependency
+# tree without a linked binary and then fail with "not found".
+
+# https://github.com/d4rkr00t/whybundled
+.PHONY: analyze-bundle-dependencies
+analyze-bundle-dependencies: stats.json
+	$(PNPM) dlx whybundled stats.json
+
+# https://github.com/webpack/webpack-bundle-analyzer
+.PHONY: analyze-bundle-treemap
+analyze-bundle-treemap: stats.json
+	$(PNPM) dlx webpack-bundle-analyzer stats.json
 
 
  ##
