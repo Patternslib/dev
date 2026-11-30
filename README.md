@@ -101,12 +101,12 @@ Run `make update` to update the dependencies in this or your dependent project.
 It creates a `dependencies-update` branch and makes up to three separate commits: one for the pnpm update, one for the updated dependencies in `package.json`, and one for `pnpm-lock.yaml`.
 The dependencies are updated interactively with `pnpm update --latest --interactive`.
 `package.json` must not have uncommitted changes.
+Finally, `make update` runs `make upgrade` to apply the upgrade steps of a possibly updated `@patternslib/dev`.
 
 ## Upgrading
 
-Run `make upgrade` in your project.
-
-Alternatively, if there is a new `@patternslib/dev` version installed, the `postinstall` package.json script will automatically run `make upgrade` in the directory where package installer was invoked, that is your project directory which depends on `@patternslib/dev`.
+`make update` runs the upgrade steps automatically.
+If you updated `@patternslib/dev` in another way, run `make upgrade` in your project.
 
 Each upgrade step creates its own commit. Current upgrades:
 

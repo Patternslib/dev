@@ -66,6 +66,10 @@ update:
 	$(PNPM) update --latest --interactive
 	-git commit package.json -m"maint: Update dependencies."
 	-git commit pnpm-lock.yaml -m"pnpm-lock.yaml: Update." -n
+	@# Run the upgrades of a possibly updated @patternslib/dev.
+	@# A sub-make reads its newly installed Makefile, while this make still
+	@# uses the old one.
+	$(MAKE) upgrade
 
 .PHONY: clean-dist
 clean-dist:
