@@ -1,5 +1,34 @@
 # Changelog
 
+## [4.5.1](https://github.com/Patternslib/dev/compare/4.5.0...4.5.1) (2026-11-30)
+
+### Features
+
+- **Makefile:** Upgrade targets to remove build:stats and ignore stats files. ([a5f63f8](https://github.com/Patternslib/dev/commit/a5f63f8766b4cebaf82a6b27ce592a73627d22f2))
+
+    Add upgrade-remove-build-stats, which removes the obsolete build:stats
+    script from package.json in favor of make stats.json, and
+    upgrade-gitignore-stats, which adds stats.json and stats.html to
+    .gitignore. Both commit their change and skip files with uncommitted
+    changes, so that unrelated work is never committed.
+
+    Assisted-by: Claude Opus 5.5
+
+### Bug Fixes
+
+- **Makefile:** Fall back to webpack-cli config discovery for bundle analysis. ([fd4918d](https://github.com/Patternslib/dev/commit/fd4918de0dbce20be20aa1f8fc4a7b50ec9793f0))
+
+    Assisted-by: Claude Opus 5.5
+
+### Maintenance
+
+- **docs:** Update README with recent changes. ([92ad74b](https://github.com/Patternslib/dev/commit/92ad74ba9ad7192b14342b29a9c8d64c1ad8509e))
+- **Makefile:** Add a guard to stats.json to not analyze dev directly. ([c3a451d](https://github.com/Patternslib/dev/commit/c3a451d20f481113b5266134c70468c9d38a8b61))
+
+    @patternslib/dev has no build script, so it cannot be analyzed directly.
+    Print a informational message if the stats.json targed is called from
+    within @patternslib/dev.
+
 ## [4.5.0](https://github.com/Patternslib/dev/compare/4.4.0...4.5.0) (2026-11-30)
 
 ### Features
