@@ -102,11 +102,21 @@ Range.prototype.getBoundingClientRect = () => {
     return { x: 0, y: 0, width: 0, height: 0, top: 0, right: 0, bottom: 0, left: 0 };
 };
 
-// Originally from pat-tinymce.
+// jsDOM does not implement ``matchMedia``. Originally from pat-tinymce.
+// Emulate a desktop device with a mouse: pointer and hover queries for a fine
+// pointer match, all other queries don't. Libraries like TinyMCE treat a device
+// without a fine pointer as a touch device and change their UI accordingly.
+// See: docs/adr/0002-match-media-mock-emulates-desktop.md
+const desktop_media_features = [
+    "(pointer:fine)",
+    "(any-pointer:fine)",
+    "(hover:hover)",
+    "(any-hover:hover)",
+];
 Object.defineProperty(window, "matchMedia", {
     writable: true,
     value: jest.fn().mockImplementation((query) => ({
-        matches: false,
+        matches: desktop_media_features.includes(query.replace(/\s+/g, "")),
         media: query,
         onchange: null,
         addListener: jest.fn(), // Deprecated
