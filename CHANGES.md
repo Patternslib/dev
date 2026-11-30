@@ -1,5 +1,31 @@
 # Changelog
 
+## [4.6.1](https://github.com/Patternslib/dev/compare/4.6.0...4.6.1) (2026-11-30)
+
+### Bug Fixes
+
+- **jest:** Let the matchMedia mock emulate a desktop device. ([12e094e](https://github.com/Patternslib/dev/commit/12e094e49ebf0f2d3bf9ced0a6af6f4334cde882))
+
+    The mock returned matches: false for every query. TinyMCE 8.11 detects
+    touch devices with !matchMedia("(any-pointer:fine)") and therefore
+    treated jsDOM as a touch device, disabling the editor resize handle.
+
+    Fine pointer and hover queries now match, all other queries still don't.
+
+    Ref: ADR 0002
+
+- **release-it:** Filter attribution trailers from changelogs. ([0d347c8](https://github.com/Patternslib/dev/commit/0d347c87e39d4d20e01a494fd20044b2283ad6fe))
+
+    Omit Assisted-by, Assisted by and Co-authored-by lines (case-insensitive)
+    from rendered commit bodies and footers. Add tests for the changelog commit
+    partial.
+
+### Maintenance
+
+- **docs:** Add ADR 0002 about the matchMedia mock emulating a desktop device. ([f9d063a](https://github.com/Patternslib/dev/commit/f9d063a1c46a878367f3294e1519d641be307fc9))
+
+    Ref: ADR 0002
+
 ## [4.6.0](https://github.com/Patternslib/dev/compare/4.5.1...4.6.0) (2026-11-30)
 
 ### Features
@@ -60,11 +86,11 @@
 
 - **Makefile:** Add new target name aliases. ([151324b](https://github.com/Patternslib/dev/commit/151324bca0ff1aa6a480214c6c51bfd49ed89f9d))
 
-  - start (alias for: serve)
-  - build (alias for: bundle)
-  - test (alias for: check)
-  - lint (alias for: eslint)
-  - format (alias for: prettier)
+    - start (alias for: serve)
+    - build (alias for: bundle)
+    - test (alias for: check)
+    - lint (alias for: eslint)
+    - format (alias for: prettier)
 
 - **Makefile:** Add watch target - needs to be implemented in package.json. ([366cf3a](https://github.com/Patternslib/dev/commit/366cf3af46cb15e6fbde1ce3cfca7341505f3d2a))
 - **Makefile:** New targets for bundle analyzing. ([5c57519](https://github.com/Patternslib/dev/commit/5c57519ae6ec09374aab2326c486d69afe821f9c))
@@ -72,8 +98,8 @@
     This package's dependencies on whybundled and webpack-bundle-analyzer
     have been removed. Instead, there are two new makefile targets:
 
-  - analyze-bundle-dependencies (whybundled)
-  - analyze-bundle-treemap (webpack-bundle-analyzer)
+    - analyze-bundle-dependencies (whybundled)
+    - analyze-bundle-treemap (webpack-bundle-analyzer)
 
 ### Bug Fixes
 
@@ -185,7 +211,7 @@
 
 ### Maintenance
 
-- Allow releases from alpha/*and beta/* branches, alongside to master, main and *.x. ([73c49fa](https://github.com/Patternslib/dev/commit/73c49fa2cb7d797626411da76f3b702f8e03a960))
+- Allow releases from alpha/_and beta/_ branches, alongside to master, main and *.x. ([73c49fa](https://github.com/Patternslib/dev/commit/73c49fa2cb7d797626411da76f3b702f8e03a960))
 - Migrate handlebars changelog template to JavaScript render functions. ([a1685f9](https://github.com/Patternslib/dev/commit/a1685f9d84e7e36c6d2c1cc6426b454228ddf15d))
 
     Co-authored-by: Codex <noreply@openai.com>
