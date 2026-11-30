@@ -2,11 +2,103 @@
 
 This repository includes base files which are extended in Patternslib, Mockup or other projects.
 
-It includes a Makefile which helps in installing and releasing packages.
+It includes a Makefile which helps in installing, testing, building and releasing packages.
+The Makefile uses [pnpm](https://pnpm.io/) as package manager.
+
+## Using the Makefile in your project
+
+Include the shared Makefile from your project's `Makefile` and repeat the `install` target there.
+On a fresh checkout, `@patternslib/dev` and its Makefile are not installed yet, so your project needs its own `install` target to bootstrap:
+
+```makefile
+PNPM ?= npx pnpm
+
+-include node_modules/@patternslib/dev/Makefile
+
+.PHONY: install
+pnpm-lock.yaml install:
+	$(PNPM) install
+```
+
+Then run `make install`.
+
+## Makefile targets
+
+### User targets
+
+| Target                         | Description                                                                                                                          |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `make install`                 | Install the dependencies with pnpm and set up the commitlint `commit-msg` git hook.                                                  |
+| `make update`                  | Update pnpm and the project dependencies on a new `dependencies-update` branch. See [Updating dependencies](#updating-dependencies). |
+| `make clean-dist`              | Remove the `dist/` directory.                                                                                                        |
+| `make clean`                   | Remove `dist/`, `node_modules/` and the bundle analysis files `stats.json` and `stats.html`.                                         |
+| `make lint`, `make eslint`     | Lint the `src/` directory with ESLint.                                                                                               |
+| `make format`, `make prettier` | Format all files with Prettier.                                                                                                      |
+| `make check`, `make test`      | Run ESLint, then the `test` script from `package.json`.                                                                              |
+| `make serve`, `make start`     | Run the `start` script from `package.json`, e.g. a webpack dev server.                                                               |
+| `make watch`                   | Run the `watch` script from `package.json`.                                                                                          |
+| `make bundle`, `make build`    | Clean `dist/` and run the `build` script from `package.json`, if there is one. Runs the `bundle-pre` target first.                   |
+| `make release-major`           | Release a new major version.                                                                                                         |
+| `make release-minor`           | Release a new minor version.                                                                                                         |
+| `make release-patch`           | Release a new patch version.                                                                                                         |
+| `make prerelease-alpha`        | Release a new alpha pre-release.                                                                                                     |
+| `make prerelease-beta`         | Release a new beta pre-release.                                                                                                      |
+
+The `test`, `start`, `watch` and `build` scripts are not provided by `@patternslib/dev`.
+Define them in your project's `package.json`.
+
+#### Releasing
+
+The release targets clean and reinstall the project, run `make check` and then use [release-it](https://github.com/release-it/release-it) to bump the version, generate the changelog, tag, publish to npm and create a GitHub release.
+
+- To create GitHub releases, add a `GITHUB_TOKEN` to a `.env` file in your project.
+  The Makefile reads `.env` automatically.
+  See [release-it GitHub releases](https://github.com/release-it/release-it/blob/master/docs/github-releases.md#automated) and [GitHub tokens](https://github.com/settings/tokens).
+- If your project has a `build` script, the bundle is built after the version bump and attached to the GitHub release as `BUNDLENAME-bundle-VERSION.zip`.
+  Include `dist/` in the `files` list of your `package.json`, so that the bundle is also published to npm.
+
+To run tasks before the bundle is built, extend the `bundle-pre` target in your Makefile.
+Use double colons, so that the base `bundle-pre` target is also run:
+
+```makefile
+bundle-pre::
+	-pnpm unlink --recursive
+	pnpm install
+```
+
+### Bundle analysis targets
+
+These targets build the bundle with webpack and analyze the resulting `stats.json`.
+They need a `build` script in your project's `package.json`.
+
+| Target                             | Description                                                                                                                                                  |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `make analyze-bundle-dependencies` | Show why each package was included in the bundle, using [whybundled](https://github.com/d4rkr00t/whybundled).                                                |
+| `make analyze-bundle-treemap`      | Show the bundle as treemap, using [webpack-bundle-analyzer](https://github.com/webpack/webpack-bundle-analyzer).                                             |
+| `make analyze-bundle-sunburst`     | Render the bundle as sunburst chart into `stats.html` and open it in the browser, using [webpack-visualizer](https://github.com/jonamat/webpack-visualizer). |
+
+`stats.json` is rebuilt when `pnpm-lock.yaml` changes.
+To rebuild it after source changes, run `make clean` or delete `stats.json`.
+
+### Configuration variables
+
+Override these variables in your Makefile or on the command line, e.g. `make analyze-bundle-sunburst OPEN=firefox`.
+
+| Variable         | Default                     | Description                                         |
+| ---------------- | --------------------------- | --------------------------------------------------- |
+| `PNPM`           | `npx pnpm`                  | Command to run pnpm.                                |
+| `ESLINT`         | `npx eslint`                | Command to run ESLint.                              |
+| `PRETTIER`       | `npx prettier`              | Command to run Prettier.                            |
+| `WEBPACK_CONFIG` | `webpack/webpack.config.js` | Webpack config used by the bundle analysis targets. |
+| `OPEN`           | `xdg-open`, `open` on macOS | Command to open `stats.html` in the browser.        |
 
 ## Updating dependencies
 
 Run `make update` to update the dependencies in this or your dependent project.
+
+It creates a `dependencies-update` branch and makes up to three separate commits: one for the pnpm update, one for the updated dependencies in `package.json`, and one for `pnpm-lock.yaml`.
+The dependencies are updated interactively with `pnpm update --latest --interactive`.
+`package.json` must not have uncommitted changes.
 
 ## Upgrading
 
@@ -14,13 +106,13 @@ Run `make upgrade` in your project.
 
 Alternatively, if there is a new `@patternslib/dev` version installed, the `postinstall` package.json script will automatically run `make upgrade` in the directory where package installer was invoked, that is your project directory which depends on `@patternslib/dev`.
 
-## Migrating a consuming package to pnpm
+## Migrating a consuming package from Yarn to pnpm
 
-Installing `@patternslib/dev` does not require switching your project from Yarn to pnpm.
-If you choose to migrate, update the consuming project's configuration and workflows explicitly.
-The shared Makefile uses pnpm for installation and for running build, test, and start scripts.
+`@patternslib/dev` switched from Yarn to pnpm in version 4.3.0.
+The shared Makefile uses pnpm for installation and for running the build, test and start scripts.
+Projects which still use Yarn should migrate:
 
-1. Pin the pnpm version you intend to use and pin it in your project's `package.json`:
+1. Pin the pnpm version you intend to use in your project's `package.json`:
 
     ```json
     "packageManager": "pnpm@12.3.4",
@@ -45,23 +137,14 @@ The shared Makefile uses pnpm for installation and for running build, test, and 
 
     For more information, see the [pnpm configuration reference](https://pnpm.io/settings).
 
-3. Change the `yarn` references in the Makefile to use `pnpm`.
+3. Change the `yarn` references in your Makefile to use `pnpm`, as shown in [Using the Makefile in your project](#using-the-makefile-in-your-project).
 
-```makefile
-PNPM ?= npx pnpm
+    If you use `yarn link` or `yarn unlink` in your Makefile, update it to fit the new [pnpm syntax](https://pnpm.io/cli/link).
 
--include node_modules/@patternslib/dev/Makefile
+4. You might need to include pnpm in the `transformIgnorePatterns` field of your Jest configuration to make the tests pass.
+   See this project's `jest.config.js` for an example.
 
-.PHONY: install
-pnpm-lock.yaml install:
-	$(PNPM) install
-```
-
-If you use `yarn link` or `yarn unlink` in your Makefile, update it to fit the new [pnpm syntax](https://pnpm.io/cli/link).
-
-4. You might need to include pnpm to the `transformIgnorePatterns` field in Jest configuration to make the tests pass. This files `jest.setup.js` for an example.
-
-5. Update the CI configuration to use the pnpm cache - see this projects `.github/workflows/test.yml`.
+5. Update the CI configuration to use pnpm and its cache - see this project's `.github/workflows/test.yml`.
 
 6. Run `make install`, add `pnpm-lock.yaml` to the git repository and remove `yarn.lock`.
 
