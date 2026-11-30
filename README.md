@@ -84,13 +84,15 @@ To rebuild it after source changes, run `make clean` or delete `stats.json`.
 
 Override these variables in your Makefile or on the command line, e.g. `make analyze-bundle-sunburst OPEN=firefox`.
 
-| Variable         | Default                     | Description                                         |
-| ---------------- | --------------------------- | --------------------------------------------------- |
-| `PNPM`           | `npx pnpm`                  | Command to run pnpm.                                |
-| `ESLINT`         | `npx eslint`                | Command to run ESLint.                              |
-| `PRETTIER`       | `npx prettier`              | Command to run Prettier.                            |
-| `WEBPACK_CONFIG` | `webpack/webpack.config.js` | Webpack config used by the bundle analysis targets. |
-| `OPEN`           | `xdg-open`, `open` on macOS | Command to open `stats.html` in the browser.        |
+| Variable         | Default                                        | Description                                         |
+| ---------------- | ---------------------------------------------- | --------------------------------------------------- |
+| `PNPM`           | `npx pnpm`                                     | Command to run pnpm.                                |
+| `ESLINT`         | `npx eslint`                                   | Command to run ESLint.                              |
+| `PRETTIER`       | `npx prettier`                                 | Command to run Prettier.                            |
+| `WEBPACK_CONFIG` | `webpack/webpack.config.js`, if it exists (\*) | Webpack config used by the bundle analysis targets. |
+| `OPEN`           | `xdg-open`, `open` on macOS                    | Command to open `stats.html` in the browser.        |
+
+(\*) Otherwise no `--config` is passed and webpack-cli finds the config itself, e.g. `webpack.config.js` in the project root.
 
 ## Updating dependencies
 

@@ -25,7 +25,12 @@ BUILDABLE := $(shell node -p "Boolean(require('./package.json').scripts?.build)"
 PACKAGE_NAME := $(shell node -p "require('./package.json').name")
 BUNDLE_NAME := $(subst @patternslib/,,$(subst @plone/,,$(PACKAGE_NAME)))
 
-WEBPACK_CONFIG ?= webpack/webpack.config.js
+# Webpack config for the bundle analysis targets.
+# Patternslib keeps it in webpack/webpack.config.js, most add-ons in the
+# project root. If webpack/webpack.config.js doesn't exist, this is empty and
+# no --config is passed. webpack-cli then uses its own discovery, which finds
+# webpack.config.{js,mjs,cjs,ts,...} in the root or in .webpack/.
+WEBPACK_CONFIG ?= $(wildcard webpack/webpack.config.js)
 # Resolve webpack-cli relative to @patternslib/dev. webpack is a dependency of
 # @patternslib/dev and pnpm doesn't link binaries of indirect dependencies
 # into the consuming project's node_modules/.bin.
@@ -146,7 +151,7 @@ ifneq ($(BUILDABLE),true)
 	@echo "$(PACKAGE_NAME) has no build script in package.json - nothing to analyze." >&2
 	@exit 1
 endif
-	NODE_ENV=production $(WEBPACK_CLI) --config $(WEBPACK_CONFIG) --json > $@.tmp \
+	NODE_ENV=production $(WEBPACK_CLI) $(if $(WEBPACK_CONFIG),--config $(WEBPACK_CONFIG)) --json > $@.tmp \
 		|| { \
 			node -e "try { for (const e of JSON.parse(require('fs').readFileSync('$@.tmp')).errors || []) console.error(e.message || e) } catch {}"; \
 			rm -f $@.tmp; \
