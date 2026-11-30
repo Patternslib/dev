@@ -1,3 +1,10 @@
+function stripAttribution(text) {
+    return text
+        ?.replace(/^[ \t]*(?:Assisted[- ]by|Co-authored-by):[^\r\n]*(?:\r?\n|$)/gim, "")
+        .replace(/^(?:[ \t]*\r?\n)+/, "")
+        .trimEnd();
+}
+
 // The preset adds the list marker and indents continuation lines.
 module.exports = function commitPartial(context, commit) {
     const repoUrl = context.repository
@@ -36,8 +43,8 @@ module.exports = function commitPartial(context, commit) {
 
     return [
         summary,
-        commit.body,
-        commit.footer,
+        stripAttribution(commit.body),
+        stripAttribution(commit.footer),
         references.length && `closes ${references.join(" ")}`,
     ]
         .filter(Boolean)
