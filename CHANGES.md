@@ -16,15 +16,11 @@
 
     Ref: ADR 0001
 
-    Assisted-by: Claude Opus 5.5
-
 ### Maintenance
 
 - **docs:** Add ADR 0001 about running upgrades from make update. ([7931180](https://github.com/Patternslib/dev/commit/7931180ac80e4195647b9aa0e82f776ba7943520))
 
     Ref: ADR 0001
-
-    Assisted-by: Claude Opus 5.5
 
 - **docs:** Start with ADR records. ([c7add1e](https://github.com/Patternslib/dev/commit/c7add1e6e6923ed436b6d2853e5b00b4a49996b4))
 
@@ -40,13 +36,9 @@
     .gitignore. Both commit their change and skip files with uncommitted
     changes, so that unrelated work is never committed.
 
-    Assisted-by: Claude Opus 5.5
-
 ### Bug Fixes
 
 - **Makefile:** Fall back to webpack-cli config discovery for bundle analysis. ([fd4918d](https://github.com/Patternslib/dev/commit/fd4918de0dbce20be20aa1f8fc4a7b50ec9793f0))
-
-    Assisted-by: Claude Opus 5.5
 
 ### Maintenance
 
@@ -68,11 +60,11 @@
 
 - **Makefile:** Add new target name aliases. ([151324b](https://github.com/Patternslib/dev/commit/151324bca0ff1aa6a480214c6c51bfd49ed89f9d))
 
-    - start (alias for: serve)
-    - build (alias for: bundle)
-    - test (alias for: check)
-    - lint (alias for: eslint)
-    - format (alias for: prettier)
+  - start (alias for: serve)
+  - build (alias for: bundle)
+  - test (alias for: check)
+  - lint (alias for: eslint)
+  - format (alias for: prettier)
 
 - **Makefile:** Add watch target - needs to be implemented in package.json. ([366cf3a](https://github.com/Patternslib/dev/commit/366cf3af46cb15e6fbde1ce3cfca7341505f3d2a))
 - **Makefile:** New targets for bundle analyzing. ([5c57519](https://github.com/Patternslib/dev/commit/5c57519ae6ec09374aab2326c486d69afe821f9c))
@@ -80,8 +72,8 @@
     This package's dependencies on whybundled and webpack-bundle-analyzer
     have been removed. Instead, there are two new makefile targets:
 
-    - analyze-bundle-dependencies (whybundled)
-    - analyze-bundle-treemap (webpack-bundle-analyzer)
+  - analyze-bundle-dependencies (whybundled)
+  - analyze-bundle-treemap (webpack-bundle-analyzer)
 
 ### Bug Fixes
 
@@ -100,8 +92,6 @@
     in the actual release run. Also abort if the version cannot be
     determined.
 
-    Assisted-by: Claude Opus 5.5
-
 - **Makefile:** Open sunburst stats.html directly in browser. ([fe885bf](https://github.com/Patternslib/dev/commit/fe885bfdf85b18e845f45ef67ba4e20f509dd540))
 - **webpack:** Fix test for loaders configured with resolved paths. ([5cf5071](https://github.com/Patternslib/dev/commit/5cf5071bfe5953004c1acd919149c196db62b1d1))
 
@@ -115,8 +105,6 @@
     The test compared the loader by name, so it no longer removed the
     style-loader. It now compares against the resolved path, and the
     resolveLoader workaround is no longer needed.
-
-    Assisted-by: Claude Opus 5.5
 
 - **webpack:** Use imports relative to @patternslib/dev. ([b8032f1](https://github.com/Patternslib/dev/commit/b8032f1f108c30be1bdaadb5fba75ae2e3ab727f))
 
@@ -197,7 +185,7 @@
 
 ### Maintenance
 
-- Allow releases from alpha/* and beta/* branches, alongside to master, main and *.x. ([73c49fa](https://github.com/Patternslib/dev/commit/73c49fa2cb7d797626411da76f3b702f8e03a960))
+- Allow releases from alpha/*and beta/* branches, alongside to master, main and *.x. ([73c49fa](https://github.com/Patternslib/dev/commit/73c49fa2cb7d797626411da76f3b702f8e03a960))
 - Migrate handlebars changelog template to JavaScript render functions. ([a1685f9](https://github.com/Patternslib/dev/commit/a1685f9d84e7e36c6d2c1cc6426b454228ddf15d))
 
     Co-authored-by: Codex <noreply@openai.com>
@@ -260,10 +248,10 @@ projects do anyways, so this change is fine, IMO.
 
     The following problems are now fixed:
 
-* Whole history included in new changelog entries.
-* No dist/ published due to silent failures.
-* No GitHub release page updates.
-* No GutHub bundle zip upload.
+- Whole history included in new changelog entries.
+- No dist/ published due to silent failures.
+- No GitHub release page updates.
+- No GutHub bundle zip upload.
 
 ### Maintenance
 
