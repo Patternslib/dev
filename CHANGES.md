@@ -1,5 +1,33 @@
 # Changelog
 
+## [4.6.0](https://github.com/Patternslib/dev/compare/4.5.1...4.6.0) (2026-11-30)
+
+### Features
+
+- **Makefile:** Run make upgrade from make update and drop the postinstall script. ([90211cc](https://github.com/Patternslib/dev/commit/90211ccf5ebe1a4c51566572dac0b62ffd6b07aa))
+
+    The postinstall script did not run reliably: pnpm's side-effects cache
+    skips it when a dev version is already built in the store, and pnpm
+    update overwrote package.json changes from the upgrade steps afterwards.
+    It would also create commits in CI.
+
+    make update now runs make upgrade in a sub-make as its last step, which
+    reads the newly installed Makefile.
+
+    Ref: ADR 0001
+
+    Assisted-by: Claude Opus 5.5
+
+### Maintenance
+
+- **docs:** Add ADR 0001 about running upgrades from make update. ([7931180](https://github.com/Patternslib/dev/commit/7931180ac80e4195647b9aa0e82f776ba7943520))
+
+    Ref: ADR 0001
+
+    Assisted-by: Claude Opus 5.5
+
+- **docs:** Start with ADR records. ([c7add1e](https://github.com/Patternslib/dev/commit/c7add1e6e6923ed436b6d2853e5b00b4a49996b4))
+
 ## [4.5.1](https://github.com/Patternslib/dev/compare/4.5.0...4.5.1) (2026-11-30)
 
 ### Features
