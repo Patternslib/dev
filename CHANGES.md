@@ -1,5 +1,76 @@
 # Changelog
 
+## [4.5.0](https://github.com/Patternslib/dev/compare/4.4.0...4.5.0) (2026-11-30)
+
+### Features
+
+- **Makefile:** Add analyze-bundle-sunburst. ([920a460](https://github.com/Patternslib/dev/commit/920a460895fa7192a7b54d6f74025caca83cfa9b))
+
+    The dependency tree is displayed in a sunburst map, which gives a good
+    overview of which packages add the biggest weight.
+
+- **Makefile:** Add new target name aliases. ([151324b](https://github.com/Patternslib/dev/commit/151324bca0ff1aa6a480214c6c51bfd49ed89f9d))
+
+    - start (alias for: serve)
+    - build (alias for: bundle)
+    - test (alias for: check)
+    - lint (alias for: eslint)
+    - format (alias for: prettier)
+
+- **Makefile:** Add watch target - needs to be implemented in package.json. ([366cf3a](https://github.com/Patternslib/dev/commit/366cf3af46cb15e6fbde1ce3cfca7341505f3d2a))
+- **Makefile:** New targets for bundle analyzing. ([5c57519](https://github.com/Patternslib/dev/commit/5c57519ae6ec09374aab2326c486d69afe821f9c))
+
+    This package's dependencies on whybundled and webpack-bundle-analyzer
+    have been removed. Instead, there are two new makefile targets:
+
+    - analyze-bundle-dependencies (whybundled)
+    - analyze-bundle-treemap (webpack-bundle-analyzer)
+
+### Bug Fixes
+
+- **Babel:** Use imports relative to @patternslib/dev. ([e591850](https://github.com/Patternslib/dev/commit/e591850a7205934c5a90a367d6292b8044ec98b3))
+
+    Depending packages might not have all dependencies installed.
+
+- **Makefile:** Fix missing version in release bundle name when not logged in to npm. ([b90dc10](https://github.com/Patternslib/dev/commit/b90dc102adde0e3c35dbe97f781e34c4aae4a0de))
+
+    `release-it --release-version` runs in CI mode, where the npm plugin
+    cannot do the interactive login. When not logged in to npm it failed
+    silently, leaving PACKAGE_VERSION empty. The GitHub release asset was
+    then looked up as `<name>-bundle-.zip` and not uploaded.
+
+    Skip the npm checks when determining the version - they are still run
+    in the actual release run. Also abort if the version cannot be
+    determined.
+
+    Assisted-by: Claude Opus 5.5
+
+- **Makefile:** Open sunburst stats.html directly in browser. ([fe885bf](https://github.com/Patternslib/dev/commit/fe885bfdf85b18e845f45ef67ba4e20f509dd540))
+- **webpack:** Fix test for loaders configured with resolved paths. ([5cf5071](https://github.com/Patternslib/dev/commit/5cf5071bfe5953004c1acd919149c196db62b1d1))
+
+    The webpack and Babel configs now name their loaders and presets by the
+    resolved path from @patternslib/dev instead of a bare package name.
+    Webpack and Babel look up bare names from the consuming project, so a
+    build only worked if the project happened to have them, e.g. through
+    shamefully-hoist.
+    Resolved paths also work when @patternslib/dev is linked or not hoisted.
+
+    The test compared the loader by name, so it no longer removed the
+    style-loader. It now compares against the resolved path, and the
+    resolveLoader workaround is no longer needed.
+
+    Assisted-by: Claude Opus 5.5
+
+- **webpack:** Use imports relative to @patternslib/dev. ([b8032f1](https://github.com/Patternslib/dev/commit/b8032f1f108c30be1bdaadb5fba75ae2e3ab727f))
+
+    Depending packages might not have all dependencies installed.
+
+### Maintenance
+
+- **Makefile:** Restructure and move all user-targeted targets on top. ([51cd1c2](https://github.com/Patternslib/dev/commit/51cd1c223b2020aee720d3fcfaed93f611977689))
+- Update dependencies. ([8959b4f](https://github.com/Patternslib/dev/commit/8959b4ff9eeb7358b7d5571e7c65695d47701f85))
+- Update pnpm. ([fda4f62](https://github.com/Patternslib/dev/commit/fda4f62a0f30cdc2c2991b5179bf6bc22cdd5c4d))
+
 ## [4.4.0](https://github.com/Patternslib/dev/compare/4.3.0...4.4.0) (2026-11-05)
 
 ### Features
