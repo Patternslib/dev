@@ -108,6 +108,15 @@ Run `make upgrade` in your project.
 
 Alternatively, if there is a new `@patternslib/dev` version installed, the `postinstall` package.json script will automatically run `make upgrade` in the directory where package installer was invoked, that is your project directory which depends on `@patternslib/dev`.
 
+Each upgrade step creates its own commit. Current upgrades:
+
+- Remove the `.husky` directory in favor of git hooks.
+- Create `eslint.config.js` and remove the old `.eslintrc.js`.
+- Remove the `build:stats` script from `package.json`, replaced by `make stats.json`.
+- Add `stats.json` and `stats.html` to `.gitignore`.
+
+The last two steps skip files with uncommitted changes and run again on the next upgrade.
+
 ## Migrating a consuming package from Yarn to pnpm
 
 `@patternslib/dev` switched from Yarn to pnpm in version 4.3.0.

@@ -278,8 +278,38 @@ endif
 upgrade:\
 	.git/hooks/commit-msg\
 	upgrade-remove-husky\
-	upgrade-eslint
+	upgrade-eslint\
+	upgrade-remove-build-stats\
+	upgrade-gitignore-stats
 	@# Upgrade target, depends on other upgrades
+
+# The following upgrades only touch files without uncommitted changes, so
+# that they never commit unrelated work. They run again on the next upgrade.
+
+# The build:stats script is replaced by the stats.json target.
+upgrade-remove-build-stats:
+	@if node -e "process.exit(require('./package.json').scripts?.['build:stats'] ? 0 : 1)"; then \
+		if git diff --quiet HEAD -- package.json 2>/dev/null; then \
+			npm pkg delete "scripts.build:stats" \
+				&& git commit package.json -m"maint: @patternslib/dev upgrade - remove build:stats script in favor of make stats.json."; \
+		else \
+			echo "Skipping removal of the build:stats script: package.json has uncommitted changes." >&2; \
+		fi; \
+	fi
+
+# Ignore the generated bundle analysis files.
+upgrade-gitignore-stats:
+	@if [ -f .gitignore ] && ! { grep -qxF stats.json .gitignore && grep -qxF stats.html .gitignore; }; then \
+		if git diff --quiet HEAD -- .gitignore 2>/dev/null; then \
+			[ -z "$$(tail -c1 .gitignore)" ] || echo >> .gitignore; \
+			for f in stats.json stats.html; do \
+				grep -qxF $$f .gitignore || echo $$f >> .gitignore; \
+			done \
+				&& git commit .gitignore -m"maint: @patternslib/dev upgrade - ignore stats.json and stats.html."; \
+		else \
+			echo "Skipping the stats.json/stats.html .gitignore update: .gitignore has uncommitted changes." >&2; \
+		fi; \
+	fi
 
 upgrade-remove-husky:
 	test -d .husky\
