@@ -62,10 +62,12 @@ if (modules_by_chunk.size) {
 const reduced_stats = {
     assets: (stats.assets || []).map((asset) => ({
         name: asset.name,
+        size: asset.size,
         chunks: asset.chunks,
     })),
     chunks: chunks.map((chunk) => ({
         id: chunk.id,
+        size: chunk.size,
         modules: reduce_modules(chunk.modules ?? modules_by_chunk.get(chunk.id)),
     })),
     modules: reduce_modules(stats.modules),
