@@ -34,7 +34,10 @@ WEBPACK_CONFIG ?= $(wildcard webpack/webpack.config.js)
 # Resolve webpack-cli relative to @patternslib/dev. webpack is a dependency of
 # @patternslib/dev and pnpm doesn't link binaries of indirect dependencies
 # into the consuming project's node_modules/.bin.
+# Don't export it: make would otherwise run the $(shell ...) for every recipe
+# command, e.g. also after `clean` removed node_modules, where it fails.
 WEBPACK_CLI = node $(shell node -p "require.resolve('webpack-cli/bin/cli.js', {paths: ['$(DEV_DIR)']})")
+unexport WEBPACK_CLI
 
  ##
 ## User targets
@@ -201,6 +204,7 @@ stats.html: stats.json $(VISUALIZER_DIR)/package/lib/main.js $(DEV_DIR)webpack/s
 # Command to open a file in the default browser. Override with e.g.
 # `make analyze-bundle-sunburst OPEN=firefox`.
 OPEN ?= $(if $(filter Darwin,$(shell uname -s)),open,xdg-open)
+unexport OPEN
 
 .PHONY: analyze-bundle-sunburst
 analyze-bundle-sunburst: stats.html
