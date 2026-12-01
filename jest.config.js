@@ -15,6 +15,7 @@ module.exports = {
     moduleNameMapper: {
         "\\.(css|less|sass|scss)$": "identity-obj-proxy",
     },
+    silent: true, // Don't emit console messages during a test run.
     testEnvironment: "jsdom",
     transformIgnorePatterns: [
         "/node_modules/(?!(?:\\.pnpm/|@patternslib/|@plone/|preact/|screenfull/)).+\\.[tj]sx?$",
