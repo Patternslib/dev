@@ -240,7 +240,7 @@ ifeq ($(BUILDABLE),true)
 	@mkdir -p $(BUNDLE_NAME)-bundle-$(PACKAGE_VERSION)
 	@cp -R dist/. $(BUNDLE_NAME)-bundle-$(PACKAGE_VERSION)
 	zip -r $(BUNDLE_NAME)-bundle-$(PACKAGE_VERSION).zip $(BUNDLE_NAME)-bundle-$(PACKAGE_VERSION)/
-	@rm -Rf $(BUNDLE_NAME)-bundle-$(PACKAGE_VERSION)
+	@-rm -Rf $(BUNDLE_NAME)-bundle-$(PACKAGE_VERSION)
 endif
 
 # Prepare some necessary variables.
