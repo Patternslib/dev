@@ -142,6 +142,10 @@ prerelease-beta:
 ## Analyze
 #
 
+.PHONY: audit
+audit:
+	$(PNPM) audit
+
 # Build stats.json. Rebuilt when pnpm-lock.yaml changes.
 # Write to a temporary file first, so that a failed build doesn't leave a
 # broken but up-to-date stats.json behind.

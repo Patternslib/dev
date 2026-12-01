@@ -35,6 +35,7 @@ Then run `make install`.
 | `make lint`, `make eslint`     | Lint the `src/` directory with ESLint.                                                                                               |
 | `make format`, `make prettier` | Format all files with Prettier.                                                                                                      |
 | `make check`, `make test`      | Run ESLint, then the `test` script from `package.json`.                                                                              |
+| `make audit`                  | Run `pnpm audit` to check project dependencies for known security vulnerabilities.                                                   |
 | `make serve`, `make start`     | Run the `start` script from `package.json`, e.g. a webpack dev server.                                                               |
 | `make watch`                   | Run the `watch` script from `package.json`.                                                                                          |
 | `make bundle`, `make build`    | Clean `dist/` and run the `build` script from `package.json`, if there is one. Runs the `bundle-pre` target first.                   |
