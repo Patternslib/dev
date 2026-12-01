@@ -12,8 +12,9 @@
     );
     const assets_by_module = new Map();
     const module_key = (name, id) => JSON.stringify([name, id]);
+    const asset_options = Array.from(asset_filter.options).slice(1);
 
-    for (const option of Array.from(asset_filter.options).slice(1)) {
+    for (const option of asset_options) {
         const asset = assets_by_name.get(option.text);
         // The visualizer renders the first chunk assigned to a JavaScript asset.
         const chunk = chunks_by_id.get(asset?.chunks?.[0]);
@@ -26,12 +27,22 @@
         }
     }
 
-    const segment_filter = document.createElement("select");
-    const label = document.createElement("label");
-    const label_text = document.createTextNode("");
-    label.append(label_text, segment_filter);
-    label.hidden = true;
-    asset_filter.parentElement.after(label);
+    const filter_status = document.createElement("div");
+    filter_status.setAttribute("role", "status");
+    const reset_filter = document.createElement("button");
+    reset_filter.type = "button";
+    reset_filter.textContent = "Clear chunk filter";
+    reset_filter.hidden = true;
+    asset_filter.after(reset_filter, filter_status);
+
+    function clear_filter() {
+        for (const option of asset_options) {
+            option.hidden = false;
+            option.disabled = false;
+        }
+        filter_status.textContent = "";
+        reset_filter.hidden = true;
+    }
 
     function show_assets(segment) {
         const assets = new Set();
@@ -51,27 +62,26 @@
             }
         }
 
-        const options = Array.from(assets).sort((a, b) => a.index - b.index);
-        const hint = options.length ? "Choose a chunk" : "No matching chunks";
-        const placeholder = new Option(hint, "", true, true);
-        placeholder.disabled = true;
-        segment_filter.replaceChildren(
-            placeholder,
-            ...options.map((option) => new Option(option.text, option.value)),
-        );
-        label_text.textContent = `Chunks containing ${segment.fullName || segment.name}: `;
-        label.hidden = false;
-        segment_filter.focus();
+        // Keep React's option nodes and selected value in place. Disable hidden
+        // options so they are also skipped during keyboard navigation.
+        for (const option of asset_options) {
+            const excluded = !option.selected && !assets.has(option);
+            option.hidden = excluded;
+            option.disabled = excluded;
+        }
+        const segment_name = segment.fullName || segment.name;
+        filter_status.textContent = assets.size
+            ? `Showing chunks containing ${segment_name}.`
+            : `No chunks found containing ${segment_name}.`;
+        reset_filter.hidden = false;
+        asset_filter.focus();
     }
 
-    segment_filter.addEventListener("change", () => {
-        asset_filter.value = segment_filter.value;
-        asset_filter.dispatchEvent(new Event("change", { bubbles: true }));
+    reset_filter.addEventListener("click", () => {
+        clear_filter();
         asset_filter.focus();
     });
-    asset_filter.addEventListener("change", () => {
-        label.hidden = true;
-    });
+    asset_filter.addEventListener("change", clear_filter);
 
     // D3 attaches the current hierarchy node to each arc and replaces the
     // arcs on filter changes. Keep the keyboard controls on the new arcs.
