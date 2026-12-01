@@ -324,14 +324,13 @@ upgrade-gitignore-stats:
 	fi
 
 upgrade-remove-husky:
-	@test -d .husky\
-		&& rm -R .husky\
-		&& git add .husky\
-		&& git commit .husky -m"maint: @patternslib/dev upgrade - remove .husky directory in favor of git hooks."\
+	@test -d .husky \
+		&& rm -R .husky \
+		&& git add .husky \
+		&& git commit .husky -m"maint: @patternslib/dev upgrade - remove .husky directory in favor of git hooks." \
+		&& echo "Removed husky configuration in favor of git commit hooks." \
 		|| :
-	@# supress output, even in error case:
-	@git config --unset core.hooksPath || :
-	echo "Upgraded husky configuration"
+	@git config --unset core.hooksPath 2>/dev/null || :
 
 eslint.config.js upgrade-eslint:
 	@test -f "eslint.config.js"\
