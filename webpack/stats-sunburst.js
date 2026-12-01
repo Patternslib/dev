@@ -91,6 +91,7 @@ const html = `<!DOCTYPE html>
         <div id="App"></div>
         <script>window.stats = ${stats_string};</script>
         <script>${read("main.js")}</script>
+        <script>${fs.readFileSync(path.join(__dirname, "stats-sunburst-navigation.js"), "utf8")}</script>
     </body>
 </html>
 `;

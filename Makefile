@@ -191,7 +191,7 @@ $(VISUALIZER_DIR)/package/lib/main.js:
 	mkdir -p $(VISUALIZER_DIR)
 	cd $(VISUALIZER_DIR) && tar -xzf "$$(npm pack --silent $(VISUALIZER_PACKAGE))"
 
-stats.html: stats.json $(VISUALIZER_DIR)/package/lib/main.js
+stats.html: stats.json $(VISUALIZER_DIR)/package/lib/main.js $(DEV_DIR)webpack/stats-sunburst.js $(DEV_DIR)webpack/stats-sunburst-navigation.js
 	node $(DEV_DIR)webpack/stats-sunburst.js $(VISUALIZER_DIR)/package stats.json $@
 
 # Command to open a file in the default browser. Override with e.g.
