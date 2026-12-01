@@ -147,6 +147,10 @@ prerelease-beta:
 # broken but up-to-date stats.json behind.
 # With --json, webpack reports compilation errors only within the JSON output.
 # On failure, print them before removing the temporary file.
+#
+# Omit per-chunk module lists, which repeat module reasons across chunks.
+# Keep the top-level module list and reasons for whybundled.
+#
 # Packages without a build script (like @patternslib/dev itself) have no
 # bundle to analyze. Stop early with a clear message instead of failing
 # with a webpack configuration error.
@@ -155,7 +159,7 @@ ifneq ($(BUILDABLE),true)
 	@echo "$(PACKAGE_NAME) has no build script in package.json - nothing to analyze." >&2
 	@exit 1
 endif
-	NODE_ENV=production $(WEBPACK_CLI) $(if $(WEBPACK_CONFIG),--config $(WEBPACK_CONFIG)) --json > $@.tmp \
+	NODE_ENV=production $(WEBPACK_CLI) $(if $(WEBPACK_CONFIG),--config $(WEBPACK_CONFIG)) --no-stats-chunk-modules --json > $@.tmp \
 		|| { \
 			node -e "try { for (const e of JSON.parse(require('fs').readFileSync('$@.tmp')).errors || []) console.error(e.message || e) } catch {}"; \
 			rm -f $@.tmp; \
