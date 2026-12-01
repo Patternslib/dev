@@ -43,14 +43,30 @@ const reduce_modules = (modules = []) =>
               ],
     );
 
+const chunks = stats.chunks || [];
+const modules_by_chunk = new Map(
+    chunks.filter((chunk) => chunk.modules == null).map((chunk) => [chunk.id, []]),
+);
+
+// Compact stats record chunk membership on the top-level modules. Index
+// those modules before flattening, since concatenated children may lack IDs
+// for the chunks they belong to.
+if (modules_by_chunk.size) {
+    for (const module of stats.modules || []) {
+        for (const chunk_id of module.chunks || []) {
+            modules_by_chunk.get(chunk_id)?.push(module);
+        }
+    }
+}
+
 const reduced_stats = {
     assets: (stats.assets || []).map((asset) => ({
         name: asset.name,
         chunks: asset.chunks,
     })),
-    chunks: (stats.chunks || []).map((chunk) => ({
+    chunks: chunks.map((chunk) => ({
         id: chunk.id,
-        modules: reduce_modules(chunk.modules),
+        modules: reduce_modules(chunk.modules ?? modules_by_chunk.get(chunk.id)),
     })),
     modules: reduce_modules(stats.modules),
 };
