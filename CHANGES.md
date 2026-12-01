@@ -1,5 +1,44 @@
 # Changelog
 
+## [4.7.2](https://github.com/Patternslib/dev/compare/4.7.1...4.7.2) (2026-12-01)
+
+### Bug Fixes
+
+- **Makefile:** Don't evaluate WEBPACK_CLI for every recipe command. ([edd9aed](https://github.com/Patternslib/dev/commit/edd9aed691da695961fd5e67eef5d5bf25f38d95))
+
+    All variables are exported to the recipes' environment. GNU Make 4.4
+    therefore expanded the recursive WEBPACK_CLI variable and its
+    $(shell ...) for every recipe command. After `make clean` removed
+    node_modules, e.g. during `make release`, webpack-cli could not be
+    resolved and a stack trace was printed. The value was not used there.
+
+    Unexport WEBPACK_CLI and OPEN, so that they are only expanded where
+    they are used.
+
+- **webpack:** Select the matching chunk when clicking a sunburst segment. ([2912860](https://github.com/Patternslib/dev/commit/29128606f67346079d17dd36a2ff913d8aebab38))
+
+    The chunk dropdown is a controlled React select. Hiding options did not
+    update the visualizer's state, so the chart stayed the same. Now a
+    matching chunk is selected through a dispatched change event and the
+    chart is redrawn. "Clear chunk filter" also selects "All Chunks" again.
+    The filter is kept while switching between the matching chunks.
+
+    Ref: ADR 0004
+
+- **webpack:** Show asset and chunk sizes in the sunburst chart. ([5f38327](https://github.com/Patternslib/dev/commit/5f383276d0532431fd27cc1d1c6c69f031c73711))
+
+    Keep the asset and chunk sizes in the reduced stats. The visualizer
+    uses them for the "actual" and "raw" sizes, which were shown as NaN.
+
+### Maintenance
+
+- **Makefile:** Only report the husky removal if something was removed. ([5dee997](https://github.com/Patternslib/dev/commit/5dee9977c33ec8bc7fab0edb2f7c7f4053d1b177))
+
+    The upgrade-remove-husky target always printed "Upgraded husky
+    configuration". Now it reports "Removed husky configuration in favor of
+    git commit hooks." only if the .husky directory was removed. The
+    core.hooksPath setting is still always unset, silently.
+
 ## [4.7.1](https://github.com/Patternslib/dev/compare/4.7.0...4.7.1) (2026-12-01)
 
 ### Bug Fixes
