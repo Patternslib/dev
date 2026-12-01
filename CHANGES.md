@@ -1,5 +1,11 @@
 # Changelog
 
+## [4.7.1](https://github.com/Patternslib/dev/compare/4.7.0...4.7.1) (2026-12-01)
+
+### Bug Fixes
+
+- **Makefile:** Some upgrade commands had an error with missing continuation lines. ([551ed52](https://github.com/Patternslib/dev/commit/551ed52c46d6d62d9c6c2f859f5a5201e26d3e47))
+
 ## [4.7.0](https://github.com/Patternslib/dev/compare/4.6.1...4.7.0) (2026-12-01)
 
 ### Features
