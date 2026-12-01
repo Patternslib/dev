@@ -1,6 +1,6 @@
 # Link sunburst segments to the existing asset filter
 
-Status: Proposed (2026-12-01)
+Status: Superseded by 0004 (2026-12-01)
 
 ## Context
 

@@ -35,6 +35,16 @@
     reset_filter.hidden = true;
     asset_filter.after(reset_filter, filter_status);
 
+    // The dropdown is a controlled React component. Set the value and
+    // dispatch a change event so that React updates its state and the chart.
+    function select_option(option) {
+        if (option.selected) {
+            return;
+        }
+        asset_filter.value = option.value;
+        asset_filter.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+
     function clear_filter() {
         for (const option of asset_options) {
             option.hidden = false;
@@ -42,6 +52,7 @@
         }
         filter_status.textContent = "";
         reset_filter.hidden = true;
+        select_option(asset_filter.options[0]);
     }
 
     function show_assets(segment) {
@@ -62,13 +73,21 @@
             }
         }
 
-        // Keep React's option nodes and selected value in place. Disable hidden
-        // options so they are also skipped during keyboard navigation.
+        // Select a matching chunk, unless the current one already matches.
+        // Without matches, keep the current selection.
+        const selected = asset_filter.selectedOptions[0];
+        const target = assets.has(selected)
+            ? selected
+            : asset_options.find((option) => assets.has(option)) || selected;
+
+        // Keep React's option nodes in place. Disable hidden options so they
+        // are also skipped during keyboard navigation.
         for (const option of asset_options) {
-            const excluded = !option.selected && !assets.has(option);
+            const excluded = option !== target && !assets.has(option);
             option.hidden = excluded;
             option.disabled = excluded;
         }
+        select_option(target);
         const segment_name = segment.fullName || segment.name;
         filter_status.textContent = assets.size
             ? `Showing chunks containing ${segment_name}.`
@@ -81,7 +100,6 @@
         clear_filter();
         asset_filter.focus();
     });
-    asset_filter.addEventListener("change", clear_filter);
 
     // D3 attaches the current hierarchy node to each arc and replaces the
     // arcs on filter changes. Keep the keyboard controls on the new arcs.
