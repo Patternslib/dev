@@ -331,7 +331,7 @@ upgrade-remove-husky:
 		|| :
 	@# supress output, even in error case:
 	@git config --unset core.hooksPath || :
-	echo "Upgraded husky configuration"\
+	echo "Upgraded husky configuration"
 
 eslint.config.js upgrade-eslint:
 	@test -f "eslint.config.js"\
@@ -339,11 +339,11 @@ eslint.config.js upgrade-eslint:
 			echo 'module.exports = require("@patternslib/dev/eslint.config.js");' > eslint.config.js\
 			&& git add eslint.config.js\
 			&& git commit eslint.config.js -m"maint: @patternslib/dev upgrade - create eslint.config.js."\
-			&& echo "Upgraded eslint configuration pt1."
+			&& echo "Upgraded eslint configuration pt1."\
 		)
 	@test -f ".eslintrc.js"\
 		&& rm .eslintrc.js\
 		&& git add .eslintrc.js\
 		&& git commit .eslintrc.js -m"maint: @patternslib/dev upgrade - remove old .eslintrc.js."\
-		&& echo "Upgraded eslint configuration pt2."
+		&& echo "Upgraded eslint configuration pt2."\
 		|| :
