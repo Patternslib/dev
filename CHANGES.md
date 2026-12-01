@@ -1,5 +1,37 @@
 # Changelog
 
+## [4.7.0](https://github.com/Patternslib/dev/compare/4.6.1...4.7.0) (2026-12-01)
+
+### Features
+
+- **Makefile:** Add audit target to check the dependencies for security vulnerabilities. ([8b8ec3f](https://github.com/Patternslib/dev/commit/8b8ec3fe7e3864fa09c98c96a17ac0ed28056be9))
+- **webpack:** Link sunburst segments to matching assets. ([8155249](https://github.com/Patternslib/dev/commit/81552491d10f5b84942212054d22fba75bbe6160))
+
+    Let users select a module or directory in the bundle report and jump to an asset that contains it. Rebuild the report when either sunburst script changes.
+
+    Ref: ADR 0003
+
+### Bug Fixes
+
+- **Makefile:** Omit per-chunk module lists from analysis stats. ([6c08593](https://github.com/Patternslib/dev/commit/6c08593b5271dc2f8824a731de5d7b52d4dd010f))
+
+    Apply the webpack-cli flag only when generating stats.json. Keep top-level module reasons for whybundled and preserve stats settings for regular builds.
+
+- **webpack:** Restore sunburst asset breakdown for compact stats. ([366137b](https://github.com/Patternslib/dev/commit/366137b437402a75b61497b886936ccf356e1e97))
+
+    Reconstruct missing per-chunk module lists from top-level module membership before flattening concatenated modules.
+
+- **webpack:** Reuse the sunburst chunk dropdown. ([4552e9e](https://github.com/Patternslib/dev/commit/4552e9e862a9b771b7e73195e2cd407074d6f1df))
+
+    Filter the existing chunk options when a segment is activated. Restore the full list when users select a chunk or clear the filter.
+
+    Ref: ADR 0003
+
+### Maintenance
+
+- Be quiter when running tests and supress console messages. ([a013e37](https://github.com/Patternslib/dev/commit/a013e37d1e1835b1977a3597d3af7624a4affb5e))
+- **Makefile:** Be quiter when running Makefile targets. ([a58ccf5](https://github.com/Patternslib/dev/commit/a58ccf5acf96f5a73303114623e508973d0bff73))
+
 ## [4.6.1](https://github.com/Patternslib/dev/compare/4.6.0...4.6.1) (2026-11-30)
 
 ### Bug Fixes
