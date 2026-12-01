@@ -163,7 +163,7 @@ ifneq ($(BUILDABLE),true)
 	@echo "$(PACKAGE_NAME) has no build script in package.json - nothing to analyze." >&2
 	@exit 1
 endif
-	NODE_ENV=production $(WEBPACK_CLI) $(if $(WEBPACK_CONFIG),--config $(WEBPACK_CONFIG)) --no-stats-chunk-modules --json > $@.tmp \
+	@NODE_ENV=production $(WEBPACK_CLI) $(if $(WEBPACK_CONFIG),--config $(WEBPACK_CONFIG)) --no-stats-chunk-modules --json > $@.tmp \
 		|| { \
 			node -e "try { for (const e of JSON.parse(require('fs').readFileSync('$@.tmp')).errors || []) console.error(e.message || e) } catch {}"; \
 			rm -f $@.tmp; \
@@ -192,11 +192,11 @@ VISUALIZER_PACKAGE ?= webpack-visualizer-plugin2@2
 VISUALIZER_DIR := node_modules/.cache/webpack-visualizer
 
 $(VISUALIZER_DIR)/package/lib/main.js:
-	mkdir -p $(VISUALIZER_DIR)
-	cd $(VISUALIZER_DIR) && tar -xzf "$$(npm pack --silent $(VISUALIZER_PACKAGE))"
+	@mkdir -p $(VISUALIZER_DIR)
+	@cd $(VISUALIZER_DIR) && tar -xzf "$$(npm pack --silent $(VISUALIZER_PACKAGE))"
 
 stats.html: stats.json $(VISUALIZER_DIR)/package/lib/main.js $(DEV_DIR)webpack/stats-sunburst.js $(DEV_DIR)webpack/stats-sunburst-navigation.js
-	node $(DEV_DIR)webpack/stats-sunburst.js $(VISUALIZER_DIR)/package stats.json $@
+	@node $(DEV_DIR)webpack/stats-sunburst.js $(VISUALIZER_DIR)/package stats.json $@
 
 # Command to open a file in the default browser. Override with e.g.
 # `make analyze-bundle-sunburst OPEN=firefox`.
@@ -204,7 +204,7 @@ OPEN ?= $(if $(filter Darwin,$(shell uname -s)),open,xdg-open)
 
 .PHONY: analyze-bundle-sunburst
 analyze-bundle-sunburst: stats.html
-	$(OPEN) stats.html || echo "Open stats.html in your browser."
+	@$(OPEN) stats.html || echo "Open stats.html in your browser."
 
 
  ##
@@ -212,8 +212,8 @@ analyze-bundle-sunburst: stats.html
 #
 
 .git/hooks/commit-msg:
-	echo "npx commitlint --edit" > .git/hooks/commit-msg
-	chmod u+x .git/hooks/commit-msg
+	@echo "npx commitlint --edit" > .git/hooks/commit-msg
+	@chmod u+x .git/hooks/commit-msg
 
 .PHONY: bundle-pre
 bundle-pre::
@@ -233,10 +233,10 @@ release-zip:
 ifeq ($(BUILDABLE),true)
 	$(eval PACKAGE_VERSION := $(shell node -p "require('./package.json').version"))
 	@echo Creating $(BUNDLE_NAME)-bundle-$(PACKAGE_VERSION).zip
-	mkdir -p $(BUNDLE_NAME)-bundle-$(PACKAGE_VERSION)
-	cp -R dist/. $(BUNDLE_NAME)-bundle-$(PACKAGE_VERSION)
+	@mkdir -p $(BUNDLE_NAME)-bundle-$(PACKAGE_VERSION)
+	@cp -R dist/. $(BUNDLE_NAME)-bundle-$(PACKAGE_VERSION)
 	zip -r $(BUNDLE_NAME)-bundle-$(PACKAGE_VERSION).zip $(BUNDLE_NAME)-bundle-$(PACKAGE_VERSION)/
-	rm -Rf $(BUNDLE_NAME)-bundle-$(PACKAGE_VERSION)
+	@rm -Rf $(BUNDLE_NAME)-bundle-$(PACKAGE_VERSION)
 endif
 
 # Prepare some necessary variables.
@@ -271,7 +271,7 @@ ifeq ($(BUILDABLE),true)
 	$(eval RELEASE_IT_GITHUB_OPTIONS += --github.assets=$(BUNDLE_NAME)-bundle-$(PACKAGE_VERSION).zip)
 endif
 
-	npx release-it \
+	@npx release-it \
 		$(RELEASE_IT_LEVEL) \
 			--github.release \
 			--no-github.update \
@@ -280,7 +280,7 @@ endif
 
 	@# Remove the bundle from release-zip again.
 	@# But don't break if it doesn't exist.
-	-rm $(BUNDLE_NAME)-bundle-$(PACKAGE_VERSION).zip
+	@-rm $(BUNDLE_NAME)-bundle-$(PACKAGE_VERSION).zip
 
 
  ##
@@ -324,22 +324,26 @@ upgrade-gitignore-stats:
 	fi
 
 upgrade-remove-husky:
-	test -d .husky\
+	@test -d .husky\
 		&& rm -R .husky\
 		&& git add .husky\
 		&& git commit .husky -m"maint: @patternslib/dev upgrade - remove .husky directory in favor of git hooks."\
 		|| :
-	-git config --unset core.hooksPath
+	@# supress output, even in error case:
+	@git config --unset core.hooksPath || :
+	echo "Upgraded husky configuration"\
 
 eslint.config.js upgrade-eslint:
-	test -f "eslint.config.js"\
+	@test -f "eslint.config.js"\
 		|| (\
 			echo 'module.exports = require("@patternslib/dev/eslint.config.js");' > eslint.config.js\
 			&& git add eslint.config.js\
 			&& git commit eslint.config.js -m"maint: @patternslib/dev upgrade - create eslint.config.js."\
+			&& echo "Upgraded eslint configuration pt1."
 		)
-	test -f ".eslintrc.js"\
+	@test -f ".eslintrc.js"\
 		&& rm .eslintrc.js\
 		&& git add .eslintrc.js\
 		&& git commit .eslintrc.js -m"maint: @patternslib/dev upgrade - remove old .eslintrc.js."\
+		&& echo "Upgraded eslint configuration pt2."
 		|| :
